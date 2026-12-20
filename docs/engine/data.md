@@ -300,10 +300,19 @@ Castle, fourteen groups in all (`Core::Hotkeys::Group`). Key codes 251, 252 and
 253 stand for the wheel down, the wheel up and the middle button.
 
 ::: warning SafeDisc
-A copy of the game protected by SafeDisc keeps the executable's code encrypted
-on the disc, so none of this can be read. The extractor recognises the
-encrypted sections, writes an empty table and says why; the game then plays
-without default hotkeys, every button still working with the mouse.
+On a CD protected by SafeDisc 1.30, `EMPIRES2.EXE` is only a loader and the
+game is `EMPIRES2.ICD`, whose `.text` and `.data` are enciphered with TEA (32
+rounds, 64-bit blocks from each section's start) under a key that is one
+32-bit word four times. The same word is XORed into the KERNEL32 and USER32
+import thunks, and their hint/name entries are enciphered byte by byte, each
+byte XORed with the previous enciphered one, starting from the key's top byte
+XOR `0xAB`. `tools/data/safedisc.py` finds the word that turns every such
+thunk into an API's name and deciphers the stretch of code the extractor
+reads; nothing is written back to disk.
+
+Later SafeDisc versions cannot be read this way. The extractor then writes an
+empty table and says why; the game plays without default hotkeys, every button
+still working with the mouse.
 :::
 
 ## Sounds and music

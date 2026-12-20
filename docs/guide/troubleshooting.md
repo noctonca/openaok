@@ -2,9 +2,9 @@
 
 ## Preparing the data
 
-**The build says the hotkeys cannot be read.** The CD is protected by SafeDisc,
-whose `EMPIRES2.EXE` is encrypted. The game plays without hotkeys; everything
-else is prepared as usual.
+**The build says the hotkeys cannot be read.** The CD is protected by a
+version of SafeDisc other than 1.30, whose code cannot be read. The game plays
+without hotkeys; everything else is prepared as usual.
 
 **"No Arial or Liberation Sans on this computer."** The game draws a few small
 labels in Arial, which the CD does not carry. Install the Microsoft core fonts

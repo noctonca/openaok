@@ -26,10 +26,10 @@ Barracks, 7 the Archery Range, 8 the Stable, 9 the Siege Workshop, 10 the
 Monastery, 11 the Market, 12 the military commands, 13 the Castle. Control
 groups (Ctrl and a digit makes one, the digit selects it) are not in the table.
 
-A copy of the game protected by SafeDisc keeps the executable's code
-encrypted on the disc, or only a small loader in EMPIRES2.EXE, so none of this
-can be read from it: the table is then written empty, and the game plays
-without default hotkeys.
+On a CD protected by SafeDisc 1.30, EMPIRES2.EXE is only a loader and the
+game is EMPIRES2.ICD, enciphered; the set-up code is then deciphered from the
+ICD (safedisc.py). Other SafeDisc versions cannot be read: the table is then
+written empty, and the game plays without default hotkeys.
 
 Usage:  python3 tools/data/extract_hotkeys.py
 """
@@ -41,9 +41,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gamedata  # noqa: E402
+import safedisc  # noqa: E402
 
 ROOT = gamedata.ROOT
 EXE = os.path.join(ROOT, 'original_game_1999', 'GAME', 'EMPIRES2.EXE')
+ICD = os.path.join(ROOT, 'original_game_1999', 'GAME', 'EMPIRES2.ICD')
 STRINGS = os.path.join(ROOT, 'assets', 'extracted_data', 'strings.json')
 OUT = os.path.join(ROOT, 'assets', 'extracted_data', 'hotkeys.json')
 
@@ -109,6 +111,12 @@ def main():
     strings = json.load(open(STRINGS, encoding='utf-8'))
     # The hotkey set-up code, in .text; a shorter file holds none of it.
     start, end = 0x139000, min(0x13d000, len(blob))
+    if not calls(blob, SET_DEFAULT, start, end) and os.path.exists(ICD):
+        # A SafeDisc loader: the code is in the ICD, enciphered.
+        icd = safedisc.read_code(open(ICD, 'rb').read(), 0x139000, 0x13d000)
+        if icd is not None:
+            blob = icd
+            start, end = 0x139000, min(0x13d000, len(blob))
     names = {}
     for args in calls(blob, NAME_ITEM, start, end):
         if len(args) >= 3:
@@ -135,7 +143,8 @@ def main():
     if not defaults and not names:
         # Nothing of the set-up code where it should be: its code cannot be
         # read, or it is another build of the game.
-        protected = any(name.startswith('stxt') for name in sections(blob))
+        protected = (any(name.startswith('stxt') for name in sections(blob))
+                     or os.path.exists(ICD))
         why = ('its code is encrypted by SafeDisc' if protected
                else 'it is not the build of the game these tools know')
         write([])
