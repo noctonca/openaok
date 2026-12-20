@@ -407,6 +407,10 @@ bool CheckArial();
 // left out, and play in order, round again. Prints "cdaudio=".
 bool CheckCdAudio();
 
+// A cabinet written by the check, an LZX folder and a stored one, reads back
+// file for file, and a damaged data block is caught. Prints "cabinet=".
+bool CheckCabinet();
+
 // A computer player's hunters cut the boar they killed before they are sent
 // after another, and an Easy computer on Black Forest at 200 population keeps
 // the villagers its resign rule asks for. Prints "boarhunt=".
